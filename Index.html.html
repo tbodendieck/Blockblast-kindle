@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { text-align: center; font-family: sans-serif; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(8, 35px);
+    gap: 4px;
+    justify-content: center;
+    margin: 10px;
+  }
+  .cell {
+    width: 35px;
+    height: 35px;
+    border: 1px solid black;
+  }
+  .filled { background: black; }
+
+  button { font-size: 16px; margin: 5px; }
+</style>
+</head>
+<body>
+
+<h3>Block Game</h3>
+<p>Score: <span id="score">0</span></p>
+
+<div class="grid" id="grid"></div>
+<div id="pieces"></div>
+
+<script>
+let grid = document.getElementById("grid");
+let score = 0;
+let scoreDisplay = document.getElementById("score");
+
+let cells = [];
+for (let i = 0; i < 64; i++) {
+  let div = document.createElement("div");
+  div.classList.add("cell");
+  grid.appendChild(div);
+  cells.push(div);
+}
+
+const shapes = [
+  [0],
+  [0,1],
+  [0,8],
+  [0,1,8,9]
+];
+
+function drawPieces() {
+  let container = document.getElementById("pieces");
+  container.innerHTML = "";
+  shapes.forEach((shape, index) => {
+    let btn = document.createElement("button");
+    btn.innerText = "Piece " + (index+1);
+    btn.onclick = () => placeShape(shape);
+    container.appendChild(btn);
+  });
+}
+
+function placeShape(shape) {
+  let start = Math.floor(Math.random() * 64);
+
+  if (shape.every(offset => cells[start + offset] && !cells[start + offset].classList.contains("filled"))) {
+    shape.forEach(offset => {
+      cells[start + offset].classList.add("filled");
+    });
+    clearLines();
+  }
+}
+
+function clearLines() {
+  for (let r = 0; r < 8; r++) {
+    let full = true;
+    for (let c = 0; c < 8; c++) {
+      if (!cells[r*8 + c].classList.contains("filled")) {
+        full = false;
+      }
+    }
+    if (full) {
+      for (let c = 0; c < 8; c++) {
+        cells[r*8 + c].classList.remove("filled");
+      }
+      score += 10;
+    }
+  }
+
+  for (let c = 0; c < 8; c++) {
+    let full = true;
+    for (let r = 0; r < 8; r++) {
+      if (!cells[r*8 + c].classList.contains("filled")) {
+        full = false;
+      }
+    }
+    if (full) {
+      for (let r = 0; r < 8; r++) {
+        cells[r*8 + c].classList.remove("filled");
+      }
+      score += 10;
+    }
+  }
+
+  scoreDisplay.innerText = score;
+}
+
+drawPieces();
+</script>
+
+</body>
+</html>
